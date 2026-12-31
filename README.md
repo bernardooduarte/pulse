@@ -4,6 +4,10 @@ Create a poll, share the link, watch results update live.
 
 **Live:** [pulse-sigma-eosin.vercel.app](https://pulse-sigma-eosin.vercel.app) · API: [pulse-p86x.onrender.com](https://pulse-p86x.onrender.com/docs)
 
+| Create | Results |
+| --- | --- |
+| ![Form with a question and two options](docs/create.png) | ![Results with votes and percentages](docs/results.png) |
+
 ## Why this project
 
 My other repos are mostly single-concept exercises: one GoF pattern per repo,
@@ -116,6 +120,12 @@ separate manual step.
 
 Note: on Render's free tier the API sleeps after ~15 minutes idle, so the
 first request after a quiet period takes 30-50s to wake it up.
+
+## Simultaneous votes
+
+Each vote locks its poll row until it is saved. Without the lock, votes sent at the same time overwrote
+each other: in the integration test, 20 simultaneous votes on PostgreSQL left a count of 4. With it, all
+20 are counted (`apps/api/tests/integration/test_poll_repository.py`).
 
 ## Running locally
 

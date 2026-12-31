@@ -12,6 +12,12 @@
   },
   "devDependencies": {
     "turbo": "^2.3.0",
-    "next": "^15.0.0"
+    "next": "^15.5.29"
+  },
+  "pnpm": {
+    "overrides": {
+      "next>postcss": "^8.5.23",
+      "postcss>source-map-js": "^1.2.2"
+    }
   }
 }

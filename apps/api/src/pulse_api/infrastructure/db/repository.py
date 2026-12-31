@@ -29,11 +29,14 @@ class SqlAlchemyPollRepository:
         await self._session.commit()
 
     async def get(self, poll_id: UUID) -> Poll | None:
-        result = await self._session.execute(select(PollModel).where(PollModel.id == poll_id))
-        model = result.scalar_one_or_none()
-        if model is None:
-            return None
-        return self._to_entity(model)
+        model = await self._session.scalar(select(PollModel).where(PollModel.id == poll_id))
+        return self._to_entity(model) if model else None
+
+    async def get_for_update(self, poll_id: UUID) -> Poll | None:
+        model = await self._session.scalar(
+            select(PollModel).where(PollModel.id == poll_id).with_for_update()
+        )
+        return self._to_entity(model) if model else None
 
     async def save(self, poll: Poll) -> None:
         result = await self._session.execute(select(PollModel).where(PollModel.id == poll.id))

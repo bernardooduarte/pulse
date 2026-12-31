@@ -20,6 +20,9 @@ class InMemoryPollRepository:
     async def get(self, poll_id: UUID) -> Poll | None:
         return self._polls.get(poll_id)
 
+    async def get_for_update(self, poll_id: UUID) -> Poll | None:
+        return await self.get(poll_id)
+
     async def save(self, poll: Poll) -> None:
         self._polls[poll.id] = poll
 

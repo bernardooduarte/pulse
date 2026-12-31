@@ -18,6 +18,7 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.coverage
 *.egg-info/
 .mypy_cache/
 .ruff_cache/

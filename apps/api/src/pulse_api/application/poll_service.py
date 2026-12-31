@@ -27,13 +27,17 @@ class PollService:
         return poll
 
     async def get_poll(self, poll_id: UUID) -> Poll:
-        poll = await self._repository.get(poll_id)
-        if poll is None:
-            raise PollNotFoundError(f"Poll {poll_id} was not found.")
-        return poll
+        return self._require(await self._repository.get(poll_id), poll_id)
 
     async def cast_vote(self, poll_id: UUID, option_id: UUID) -> Poll:
-        poll = await self.get_poll(poll_id)
+        # Without the lock, simultaneous votes overwrite each other's count.
+        poll = self._require(await self._repository.get_for_update(poll_id), poll_id)
         poll.cast_vote(option_id)
         await self._repository.save(poll)
+        return poll
+
+    @staticmethod
+    def _require(poll: Poll | None, poll_id: UUID) -> Poll:
+        if poll is None:
+            raise PollNotFoundError(f"Poll {poll_id} was not found.")
         return poll
